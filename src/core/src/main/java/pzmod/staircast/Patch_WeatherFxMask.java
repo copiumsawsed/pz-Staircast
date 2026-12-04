@@ -18,15 +18,13 @@ public class Patch_WeatherFxMask {
             try {
                 if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::initMask");
 
-                var fs = IsoCamera.frameState;
-                int playerIndex = fs.playerIndex;
-                var ffs = FakeFrameState.get(playerIndex);
-                if (FakeFrameState.isRendering(playerIndex)) {
-                    var camChar = Game.getCamChar(fs);
+                var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
+                if (ffs != null) {
+                    var camChar = Game.getCamChar(IsoCamera.frameState);
                     backupPos = camChar.getPosition(new Vector3());
                     backupSquare = camChar.getCurrentSquare();
-                    fakeSquareExterior = FakeFrameState.apply(ffs.fakeSquare, ffs.floorSquare);
-                    FakeFrameState.apply(camChar, ffs.fakePos, ffs.fakeSquare);
+                    fakeSquareExterior = FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.fakeRoomSquare);
+                    FakeFrameState.applyPosAndSquare(camChar, ffs.fakePos, ffs.fakeSquare);
                 }
             } catch (Throwable t) {
                 FakeFrameState.recoverFromError(t);
@@ -41,10 +39,10 @@ public class Patch_WeatherFxMask {
         {
             if (backupPos != null) {
                 try {
-                    FakeFrameState.apply(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);
+                    FakeFrameState.applyPosAndSquare(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);
                     if (fakeSquareExterior != null) {
                         var ffs = FakeFrameState.get(IsoCamera.frameState.playerIndex);
-                        FakeFrameState.reset(ffs.fakeSquare, fakeSquareExterior);
+                        FakeFrameState.resetSquareProperties(ffs.fakeSquare, fakeSquareExterior);
                     }
                 } catch (Throwable t) {
                     FakeFrameState.recoverFromError(t);
@@ -65,14 +63,15 @@ public class Patch_WeatherFxMask {
             try {
                 if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::renderFxMask");
 
-                var ffs = FakeFrameState.get(playerIndex);
-                if (FakeFrameState.isRendering(playerIndex)) {
+                var ffs = FakeFrameState.getActive(playerIndex);
+                if (ffs != null) {
                     var player = IsoPlayer.players[playerIndex];
                     backupPos = player.getPosition(new Vector3());
                     backupSquare = player.getCurrentSquare();
-                    fakeSquareExterior = FakeFrameState.apply(ffs.fakeSquare, ffs.floorSquare);
-                    FakeFrameState.apply(ffs.fakeSquare, ffs.realSquare);
-                    FakeFrameState.apply(player, ffs.fakePos, ffs.fakeSquare);
+                    fakeSquareExterior = FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.fakeRoomSquare);
+                    FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.realSquare);
+                    FakeFrameState.applyPosAndSquare(player, ffs.fakePos, ffs.fakeSquare);
+
                     if (Mod.instance.debugOptions.testGracefulFailure.getValue()) {
                         throw new RuntimeException("StaircastGracefulFailure");
                     }
@@ -93,9 +92,9 @@ public class Patch_WeatherFxMask {
                 try {
                     if (fakeSquareExterior != null) {
                         var ffs = FakeFrameState.get(playerIndex);
-                        FakeFrameState.reset(ffs.fakeSquare, fakeSquareExterior);
+                        FakeFrameState.resetSquareProperties(ffs.fakeSquare, fakeSquareExterior);
                     }
-                    FakeFrameState.apply(IsoPlayer.players[playerIndex], backupPos, backupSquare);
+                    FakeFrameState.applyPosAndSquare(IsoPlayer.players[playerIndex], backupPos, backupSquare);
                 } catch (Throwable t) {
                     FakeFrameState.recoverFromError(t);
                 }

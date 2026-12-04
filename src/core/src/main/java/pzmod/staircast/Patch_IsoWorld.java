@@ -113,7 +113,7 @@ public class Patch_IsoWorld {
                 ffs.lastViewpointZ = headPos.z;
                 ffs.realPos.set(charPos);
                 ffs.realSquare = square;
-                ffs.floorSquare = floorSquare;
+                ffs.fakeRoomSquare = floorSquare;
                 ffs.fakeSquare = targetSquare;
                 if (Mod.instance.debugOptions.useSquarePos.getValue()) {
                     ffs.fakePos.set(targetSquare.getX() + 0.5f, targetSquare.getY() + 0.5f, targetSquare.getZ());

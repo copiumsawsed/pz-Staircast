@@ -26,13 +26,13 @@ public class Patch_IsoPlayer {
                 }
 
                 var fs = IsoCamera.frameState;
-                var camChar = Game.getCamChar(fs);
-                if (FakeFrameState.isRendering(fs.playerIndex)) {
-                    var ffs = FakeFrameState.get(fs.playerIndex);
+                var ffs = FakeFrameState.getActive(fs.playerIndex);
+                if (ffs != null) {
+                    var camChar = Game.getCamChar(fs);
                     if (self == camChar) {
                         backupPos = camChar.getPosition(new Vector3());
                         backupSquare = camChar.getCurrentSquare();
-                        FakeFrameState.apply(camChar, ffs.realPos, ffs.realSquare);
+                        FakeFrameState.applyPosAndSquare(camChar, ffs.realPos, ffs.realSquare);
                         x = ffs.realPos.x;
                         y = ffs.realPos.y;
                         z = ffs.realPos.z;
@@ -47,7 +47,7 @@ public class Patch_IsoPlayer {
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
             if (backupPos != null) {
                 try {
-                    FakeFrameState.apply(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);
+                    FakeFrameState.applyPosAndSquare(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);
                 } catch (Throwable t) {
                     FakeFrameState.recoverFromError(t);
                 }

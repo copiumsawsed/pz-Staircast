@@ -12,13 +12,22 @@ public class Patch_IsoCell {
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderInternal");
 
-                var fs = IsoCamera.frameState;
-                int playerIndex = fs.playerIndex;
-                if (FakeFrameState.isRendering(playerIndex)) {
-                    var ffs = FakeFrameState.get(playerIndex);
-                    ffs.isFakeSquareExterior = FakeFrameState.apply(ffs.fakeSquare, ffs.floorSquare);
-                    FakeFrameState.apply(fs, ffs.fakePos, ffs.fakeSquare);
-                    FakeFrameState.apply(Game.getCamChar(fs), ffs.fakePos, ffs.fakeSquare);
+                var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
+                if (ffs != null) {
+                    ffs.renderBegin();
+                }
+            } catch (Throwable t) {
+                FakeFrameState.recoverFromError(t);
+            }
+        }
+
+        // In case renderTilesInternal hasn't been called.
+        @Patch.OnExit
+        public static void exit() {
+            try {
+                var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
+                if (ffs != null) {
+                    ffs.renderEnd();
                 }
             } catch (Throwable t) {
                 FakeFrameState.recoverFromError(t);
@@ -33,17 +42,9 @@ public class Patch_IsoCell {
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderTilesInternal exit");
 
-                int playerIndex = IsoCamera.frameState.playerIndex;
-                var fs = IsoCamera.frameState;
-                if (FakeFrameState.isRendering(playerIndex)) {
-                    var ffs = FakeFrameState.get(playerIndex);
-                    if (ffs.isFakeSquareExterior != null) {
-                        FakeFrameState.reset(ffs.fakeSquare, ffs.isFakeSquareExterior);
-                        ffs.isFakeSquareExterior = null;
-                    }
-
-                    FakeFrameState.apply(fs, ffs.realPos, ffs.realSquare);
-                    FakeFrameState.apply(Game.getCamChar(fs), ffs.realPos, ffs.realSquare);
+                var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
+                if (ffs != null) {
+                    ffs.renderEnd();
                 }
             } catch (Throwable t) {
                 FakeFrameState.recoverFromError(t);

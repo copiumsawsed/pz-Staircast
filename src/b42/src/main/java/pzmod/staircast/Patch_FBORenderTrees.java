@@ -19,11 +19,11 @@ public class Patch_FBORenderTrees {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderTrees::init");
 
                 var fs = IsoCamera.frameState;
-                if (FakeFrameState.isRendering(fs.playerIndex)) {
-                    var ffs = FakeFrameState.get(fs.playerIndex);
+                var ffs = FakeFrameState.getActive(fs.playerIndex);
+                if (ffs != null) {
                     backupPos = Game.getCamCharPos(fs);
                     backupSquare = Game.getCamCharSquare(fs);
-                    FakeFrameState.apply(fs, ffs.realPos, ffs.realSquare);
+                    FakeFrameState.applyPosAndSquare(fs, ffs.realPos, ffs.realSquare);
                 }
             } catch (Throwable t) {
                 FakeFrameState.recoverFromError(t);
@@ -34,7 +34,7 @@ public class Patch_FBORenderTrees {
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
             if (backupPos != null) {
                 try {
-                    FakeFrameState.apply(IsoCamera.frameState, backupPos, backupSquare);
+                    FakeFrameState.applyPosAndSquare(IsoCamera.frameState, backupPos, backupSquare);
                 } catch (Throwable t) {
                     FakeFrameState.recoverFromError(t);
                 }

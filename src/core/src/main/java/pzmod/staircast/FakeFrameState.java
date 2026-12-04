@@ -15,32 +15,40 @@ public class FakeFrameState {
     public Vector3 fakePos = new Vector3();
     public IsoGridSquare realSquare;
     public IsoGridSquare fakeSquare;
-    public IsoGridSquare floorSquare;
+    public IsoGridSquare fakeRoomSquare;
     public Boolean isFakeSquareExterior;
     public int frameCounter;
-    public float lastViewpointZ;
     public boolean renderLighting;
+    public boolean rendering;
+    public float lastViewpointZ;
 
-    public static boolean isRendering(int playerIndex) {
+    public static boolean isActiveFrame(int playerIndex) {
         if (playerIndex < 0 || playerIndex >= frameState.length || !Game.isRendererSupported()) {
             return false;
         }
         return frameState[playerIndex] != null && frameState[playerIndex].frameCounter == IsoCamera.frameState.frameCount;
     }
 
+    public static FakeFrameState getActive(int playerIndex) {
+        if (isActiveFrame(playerIndex)) {
+            return get(playerIndex);
+        }
+        return null;
+    }
+
     public static FakeFrameState get(int playerIndex) {
         return frameState[playerIndex];
     }
 
-    public static void apply(IsoGameCharacter c, Vector3 pos) {
+    public static void applyPos(IsoGameCharacter c, Vector3 pos) {
         Game.setPos(c, pos.x, pos.y, pos.z);
     }
 
-    public static void apply(IsoGameCharacter c, IsoGridSquare square) {
+    public static void applyCurrentSquare(IsoGameCharacter c, IsoGridSquare square) {
         c.setCurrent(square);
     }
 
-    public static Boolean apply(IsoGridSquare dst, IsoGridSquare src) {
+    public static Boolean applySquareProperties(IsoGridSquare dst, IsoGridSquare src) {
         if (dst.room == null && src.room != null) {
             dst.room = src.room;
             Game.assignRoomId(dst, src.getRoomID());
@@ -53,17 +61,17 @@ public class FakeFrameState {
         return null;
     }
 
-    public static void apply(IsoGameCharacter c, Vector3 pos, IsoGridSquare square) {
-        apply(c, pos);
-        apply(c, square);
+    public static void applyPosAndSquare(IsoGameCharacter c, Vector3 pos, IsoGridSquare square) {
+        applyPos(c, pos);
+        applyCurrentSquare(c, square);
     }
 
-    public static void apply(IsoCamera.FrameState fs, Vector3 pos, IsoGridSquare square) {
+    public static void applyPosAndSquare(IsoCamera.FrameState fs, Vector3 pos, IsoGridSquare square) {
         Game.setCamCharPos(fs, pos.x, pos.y, pos.z);
         Game.setCamCharSquare(fs, square);
     }
 
-    public static void reset(IsoGridSquare square, boolean exterior) {
+    public static void resetSquareProperties(IsoGridSquare square, boolean exterior) {
         if (Mod.instance.debugOptions.assignRoomPermanently.getValue()) {
             return;
         }
@@ -74,25 +82,29 @@ public class FakeFrameState {
         }
     }
 
+    public void revert(IsoCamera.FrameState fs, IsoGameCharacter camChar) {
+        rendering = false;
+        if (camChar != null) {
+            applyPosAndSquare(camChar, realPos, realSquare);
+            Game.setLastPos(camChar, realPos.x, realPos.y, realPos.z);
+        }
+        applyPosAndSquare(fs, realPos, realSquare);
+        if (fakeSquare != null && isFakeSquareExterior != null) {
+            resetSquareProperties(fakeSquare, isFakeSquareExterior);
+            isFakeSquareExterior = null;
+        }
+    }
+
     public static void recoverFromError(Throwable t) {
         if (t != null) {
             t.printStackTrace();
         }
         try {
             var fs = IsoCamera.frameState;
-            var playerIndex = fs.playerIndex;
-            var camChar = Game.getCamChar(fs);
-            if (isRendering(playerIndex)) {
-                var ffs = get(playerIndex);
-                if (camChar != null) {
-                    apply(camChar, ffs.realPos, ffs.realSquare);
-                    Game.setLastPos(camChar, ffs.realPos.x, ffs.realPos.y, ffs.realPos.z);
-                }
-                apply(fs, ffs.realPos, ffs.realSquare);
-                if (ffs.fakeSquare != null && ffs.isFakeSquareExterior != null) {
-                    reset(ffs.fakeSquare, ffs.isFakeSquareExterior);
-                    ffs.isFakeSquareExterior = null;
-                }
+            var ffs = getActive(fs.playerIndex);
+            if (ffs != null) {
+                ffs.frameCounter = 0;
+                ffs.revert(fs, Game.getCamChar(fs));
             }
         } catch (Throwable tt) {
             System.err.println("[Staircast] Failed to recover from error");
@@ -100,5 +112,28 @@ public class FakeFrameState {
         }
         Mod.instance.debugOptions.enable.setValue(false);
         DebugLog.log(DebugType.Mod, "[Staircast] Mod disabled due to an error");
+    }
+
+    public void renderBegin() {
+        if (!rendering) {
+            rendering = true;
+            var fs = IsoCamera.frameState;
+            isFakeSquareExterior = applySquareProperties(fakeSquare, fakeRoomSquare);
+            applyPosAndSquare(fs, fakePos, fakeSquare);
+            applyPosAndSquare(Game.getCamChar(fs), fakePos, fakeSquare);
+        }
+    }
+
+    public void renderEnd() {
+        if (rendering) {
+            rendering = false;
+            if (isFakeSquareExterior != null) {
+                resetSquareProperties(fakeSquare, isFakeSquareExterior);
+                isFakeSquareExterior = null;
+            }
+            var fs = IsoCamera.frameState;
+            applyPosAndSquare(fs, realPos, realSquare);
+            applyPosAndSquare(Game.getCamChar(fs), realPos, realSquare);
+        }
     }
 }
