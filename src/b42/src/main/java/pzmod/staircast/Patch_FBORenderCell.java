@@ -13,6 +13,9 @@ public class Patch_FBORenderCell {
     public static class Patch_renderInternal {
         @Patch.OnEnter
         public static void enter(@Patch.This FBORenderCell self) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderInternal");
 
@@ -28,6 +31,9 @@ public class Patch_FBORenderCell {
         // In case renderTilesInternal hasn't been called.
         @Patch.OnExit
         public static void exit() {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
                 if (ffs != null) {
@@ -43,6 +49,9 @@ public class Patch_FBORenderCell {
     public static class Patch_renderTilesInternal {
         @Patch.OnExit
         public static void exit() {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderTilesInternal exit");
 
@@ -64,6 +73,9 @@ public class Patch_FBORenderCell {
                 @Patch.Local("backupSquare") IsoGridSquare backupSquare,
                 @Patch.Argument(0) int playerIndex)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderPlayers");
 
@@ -85,6 +97,9 @@ public class Patch_FBORenderCell {
 
         @Patch.OnExit
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     var camChar = IsoCamera.frameState.camCharacter;
@@ -100,6 +115,9 @@ public class Patch_FBORenderCell {
     public static class Patch_isPotentiallyObscuringObject {
         @Patch.OnEnter(skipOn = true)
         public static boolean enter(@Patch.Argument(0) IsoObject object) {
+            if (Mod.instance.disabled) {
+                return false;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::isPotentiallyObscuringObject");
 

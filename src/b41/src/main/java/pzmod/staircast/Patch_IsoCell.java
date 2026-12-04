@@ -9,6 +9,9 @@ public class Patch_IsoCell {
     public static class Patch_renderInternal {
         @Patch.OnEnter
         public static void enter(@Patch.This IsoCell self) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderInternal");
 
@@ -24,6 +27,9 @@ public class Patch_IsoCell {
         // In case renderTilesInternal hasn't been called.
         @Patch.OnExit
         public static void exit() {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 var ffs = FakeFrameState.getActive(IsoCamera.frameState.playerIndex);
                 if (ffs != null) {
@@ -39,6 +45,9 @@ public class Patch_IsoCell {
     public static class Patch_renderTilesInternal {
         @Patch.OnExit
         public static void exit() {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderTilesInternal exit");
 

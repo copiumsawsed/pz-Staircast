@@ -12,9 +12,11 @@ public class Patch_WeatherFxMask {
         @Patch.OnEnter
         public static void enter(
                 @Patch.Local("backupPos") Vector3 backupPos,
-                @Patch.Local("backupSquare") IsoGridSquare backupSquare,
-                @Patch.Local("fakeSquareExterior") Boolean fakeSquareExterior)
+                @Patch.Local("backupSquare") IsoGridSquare backupSquare)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::initMask");
 
@@ -23,7 +25,7 @@ public class Patch_WeatherFxMask {
                     var camChar = Game.getCamChar(IsoCamera.frameState);
                     backupPos = camChar.getPosition(new Vector3());
                     backupSquare = camChar.getCurrentSquare();
-                    fakeSquareExterior = FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.fakeRoomSquare);
+                    ffs.applyFakeSquareProperties(ffs.fakeRoomSquare);
                     FakeFrameState.applyPosAndSquare(camChar, ffs.fakePos, ffs.fakeSquare);
                 }
             } catch (Throwable t) {
@@ -34,15 +36,17 @@ public class Patch_WeatherFxMask {
         @Patch.OnExit
         public static void exit(
                 @Patch.Local("backupPos") Vector3 backupPos,
-                @Patch.Local("backupSquare") IsoGridSquare backupSquare,
-                @Patch.Local("fakeSquareExterior") Boolean fakeSquareExterior)
+                @Patch.Local("backupSquare") IsoGridSquare backupSquare)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     FakeFrameState.applyPosAndSquare(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);
-                    if (fakeSquareExterior != null) {
-                        var ffs = FakeFrameState.get(IsoCamera.frameState.playerIndex);
-                        FakeFrameState.resetSquareProperties(ffs.fakeSquare, fakeSquareExterior);
+                    var ffs = FakeFrameState.get(IsoCamera.frameState.playerIndex);
+                    if (ffs != null && !ffs.rendering) {
+                        ffs.resetFakeSquareProperties();
                     }
                 } catch (Throwable t) {
                     FakeFrameState.recoverFromError(t);
@@ -57,9 +61,11 @@ public class Patch_WeatherFxMask {
         public static void enter(
                 @Patch.Local("backupPos") Vector3 backupPos,
                 @Patch.Local("backupSquare") IsoGridSquare backupSquare,
-                @Patch.Local("fakeSquareExterior") Boolean fakeSquareExterior,
                 @Patch.Argument(0) int playerIndex)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::renderFxMask");
 
@@ -68,8 +74,8 @@ public class Patch_WeatherFxMask {
                     var player = IsoPlayer.players[playerIndex];
                     backupPos = player.getPosition(new Vector3());
                     backupSquare = player.getCurrentSquare();
-                    fakeSquareExterior = FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.fakeRoomSquare);
-                    FakeFrameState.applySquareProperties(ffs.fakeSquare, ffs.realSquare);
+                    ffs.applyFakeSquareProperties(ffs.fakeRoomSquare);
+                    ffs.applyFakeSquareProperties(ffs.realSquare);
                     FakeFrameState.applyPosAndSquare(player, ffs.fakePos, ffs.fakeSquare);
 
                     if (Mod.instance.debugOptions.testGracefulFailure.getValue()) {
@@ -85,14 +91,16 @@ public class Patch_WeatherFxMask {
         public static void exit(
                 @Patch.Local("backupPos") Vector3 backupPos,
                 @Patch.Local("backupSquare") IsoGridSquare backupSquare,
-                @Patch.Local("fakeSquareExterior") Boolean fakeSquareExterior,
                 @Patch.Argument(0) int playerIndex)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
-                    if (fakeSquareExterior != null) {
-                        var ffs = FakeFrameState.get(playerIndex);
-                        FakeFrameState.resetSquareProperties(ffs.fakeSquare, fakeSquareExterior);
+                    var ffs = FakeFrameState.get(playerIndex);
+                    if (ffs != null) {
+                        ffs.resetFakeSquareProperties();
                     }
                     FakeFrameState.applyPosAndSquare(IsoPlayer.players[playerIndex], backupPos, backupSquare);
                 } catch (Throwable t) {

@@ -18,6 +18,9 @@ public class Patch_IsoPlayer {
                 @Patch.Argument(value = 1, readOnly = false) float y,
                 @Patch.Argument(value = 2, readOnly = false) float z)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoPlayer::render");
 
@@ -45,6 +48,9 @@ public class Patch_IsoPlayer {
 
         @Patch.OnExit
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     FakeFrameState.applyPosAndSquare(Game.getCamChar(IsoCamera.frameState), backupPos, backupSquare);

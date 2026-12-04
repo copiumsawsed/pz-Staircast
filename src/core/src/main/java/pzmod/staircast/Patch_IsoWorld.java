@@ -14,17 +14,20 @@ public class Patch_IsoWorld {
     public static class Patch_renderInternal {
         @Patch.OnEnter
         public static void enter(@Patch.This IsoWorld self) { // @Advice.FieldValue("drawWorld") boolean drawWorld) { // FIXME can't get it working
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 render(self);
             } catch (Throwable t) {
-                t.printStackTrace();
+                FakeFrameState.recoverFromError(t);
             }
         }
 
         public static void render(IsoWorld self) {
             if (Mod.DEBUG) Mod.instance.trace("IsoWorld::renderInternal");
 
-            if (!Mod.instance.debugOptions.enable.getValue() || !Game.isRendererSupported()) {
+            if (!Mod.instance.isEnabled() || !Game.isRendererSupported()) {
                 return;
             }
             var camChar = Game.getCamChar();

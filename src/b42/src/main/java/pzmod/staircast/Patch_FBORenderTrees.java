@@ -15,6 +15,9 @@ public class Patch_FBORenderTrees {
                 @Patch.Local("backupPos") Vector3 backupPos,
                 @Patch.Local("backupSquare") IsoGridSquare backupSquare)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("FBORenderTrees::init");
 
@@ -32,6 +35,9 @@ public class Patch_FBORenderTrees {
 
         @Patch.OnExit
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     FakeFrameState.applyPosAndSquare(IsoCamera.frameState, backupPos, backupSquare);

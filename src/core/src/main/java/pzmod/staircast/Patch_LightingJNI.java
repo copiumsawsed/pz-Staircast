@@ -13,6 +13,9 @@ public class Patch_LightingJNI {
                 @Patch.Argument(0) IsoPlayer player,
                 @Patch.Argument(1) int playerIndex)
         {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("LightingJNI::checkPlayerTorches");
 
@@ -38,6 +41,9 @@ public class Patch_LightingJNI {
 
         @Patch.OnExit
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) IsoPlayer player) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     FakeFrameState.applyPos(player, backupPos);
@@ -52,6 +58,9 @@ public class Patch_LightingJNI {
     public static class Patch_updatePlayer {
         @Patch.OnEnter
         public static void enter(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) int playerIndex) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             try {
                 if (Mod.DEBUG) Mod.instance.trace("LightingJNI::updatePlayer");
 
@@ -70,6 +79,9 @@ public class Patch_LightingJNI {
 
         @Patch.OnExit
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) int playerIndex) {
+            if (Mod.instance.disabled) {
+                return;
+            }
             if (backupPos != null) {
                 try {
                     FakeFrameState.applyPos(IsoPlayer.players[playerIndex], backupPos);
