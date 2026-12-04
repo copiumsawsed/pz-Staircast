@@ -9,27 +9,7 @@ import zombie.iso.SpriteDetails.IsoFlagType;
 import zombie.iso.SpriteDetails.IsoObjectType;
 import zombie.iso.Vector3;
 
-import java.lang.reflect.Field;
-
 public class Patch_IsoWorld {
-    public static Field field_drawWorld;
-
-    static {
-        try {
-            field_drawWorld = Game.getDrawWorldField();
-            field_drawWorld.trySetAccessible();
-        } catch (NoSuchFieldException ignore) {
-        }
-    }
-
-    public static boolean getDrawWorld(IsoWorld world) {
-        try {
-            return field_drawWorld.getBoolean(world);
-        } catch (Exception ignore) {
-            return false;
-        }
-    }
-
     @Patch(className = "zombie.iso.IsoWorld", methodName = "renderInternal")
     public static class Patch_renderInternal {
         @Patch.OnEnter
@@ -44,11 +24,11 @@ public class Patch_IsoWorld {
         public static void render(IsoWorld self) {
             if (Mod.DEBUG) Mod.instance.trace("IsoWorld::renderInternal");
 
-            if (!Mod.instance.debugOptions.enable.getValue()) {
+            if (!Mod.instance.debugOptions.enable.getValue() || !Game.isRendererSupported()) {
                 return;
             }
             var camChar = Game.getCamChar();
-            if (camChar == null || !getDrawWorld(self)) {
+            if (camChar == null || !Game.getDrawWorld(self)) {
                 return;
             }
 

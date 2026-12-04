@@ -11,9 +11,11 @@ import zombie.iso.SpriteDetails.IsoFlagType;
 import zombie.iso.SpriteDetails.IsoObjectType;
 import zombie.network.GameClient;
 
-import java.lang.reflect.Field;
-
 public final class Game {
+    private static final ClassField field_drawWorld = new ClassField(IsoWorld.class, "drawWorld");
+    // Removed in 42.23 along with the legacy renderer.
+    private static final ClassField field_fboRenderChunk = new ClassField(PerformanceSettings.class, "fboRenderChunk");
+
     public static IsoGameCharacter getCamChar(IsoCamera.FrameState fs) {
         return fs.camCharacter;
     }
@@ -40,16 +42,16 @@ public final class Game {
         return new Vector3(fs.camCharacterX, fs.camCharacterY, fs.camCharacterZ);
     }
 
-    public static Field getDrawWorldField() throws NoSuchFieldException {
-        return IsoWorld.class.getDeclaredField("drawWorld");
+    public static boolean getDrawWorld(IsoWorld world) {
+        return field_drawWorld.getBoolean(world, false);
     }
 
     public static boolean isClient() {
         return GameClient.client;
     }
 
-    public static boolean isFboChunkRenderEnabled() {
-        return PerformanceSettings.fboRenderChunk;
+    public static boolean isRendererSupported() {
+        return field_fboRenderChunk.getBoolean(true);
     }
 
     public static OptionGroup createOptionGroup(IDebugOptionGroup parent, String name) {

@@ -21,7 +21,7 @@ public class Patch_IsoPlayer {
             try {
                 if (Mod.DEBUG) Mod.instance.trace("IsoPlayer::render");
 
-                if (Game.isFboChunkRenderEnabled() || !Mod.instance.debugOptions.renderPlayer.getValue()) {
+                if (!Mod.instance.debugOptions.renderPlayer.getValue()) {
                     return;
                 }
 

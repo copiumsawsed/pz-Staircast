@@ -22,7 +22,7 @@ public class FakeFrameState {
     public boolean renderLighting;
 
     public static boolean isRendering(int playerIndex) {
-        if (playerIndex < 0 || playerIndex >= frameState.length) {
+        if (playerIndex < 0 || playerIndex >= frameState.length || !Game.isRendererSupported()) {
             return false;
         }
         return frameState[playerIndex] != null && frameState[playerIndex].frameCounter == IsoCamera.frameState.frameCount;

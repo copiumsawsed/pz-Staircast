@@ -10,9 +10,9 @@ import zombie.iso.SpriteDetails.IsoFlagType;
 import zombie.iso.SpriteDetails.IsoObjectType;
 import zombie.network.GameClient;
 
-import java.lang.reflect.Field;
-
 public final class Game {
+    private static final ClassField field_drawWorld = new ClassField(IsoWorld.class, "bDrawWorld");
+
     public static IsoGameCharacter getCamChar(IsoCamera.FrameState fs) {
         return fs.CamCharacter;
     }
@@ -39,16 +39,16 @@ public final class Game {
         return new Vector3(fs.CamCharacterX, fs.CamCharacterY, fs.CamCharacterZ);
     }
 
-    public static Field getDrawWorldField() throws NoSuchFieldException {
-        return IsoWorld.class.getDeclaredField("bDrawWorld");
+    public static boolean getDrawWorld(IsoWorld world) {
+        return field_drawWorld.getBoolean(world, false);
     }
 
     public static boolean isClient() {
         return GameClient.bClient;
     }
 
-    public static boolean isFboChunkRenderEnabled() {
-        return false;
+    public static boolean isRendererSupported() {
+        return true;
     }
 
     public static OptionGroup createOptionGroup(IDebugOptionGroup parent, String name) {
