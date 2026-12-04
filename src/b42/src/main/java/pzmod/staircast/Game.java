@@ -92,7 +92,7 @@ public final class Game {
 
     public static void setLastPos(IsoMovingObject o, float x, float y, float z) {
         o.setLastX(x);
-        o.setLastX(y);
-        o.setLastX(z);
+        o.setLastY(y);
+        o.setLastZ(z);
     }
 }
