@@ -31,4 +31,5 @@ mvn package -P b41
 ```
 
 ## License
-[MIT](LICENSE)
+Copyright (c) 2026 copiumsawsed  
+Licensed under the [GNU LGPL v3](LICENSE)
