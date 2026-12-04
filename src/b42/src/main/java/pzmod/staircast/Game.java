@@ -15,6 +15,9 @@ public final class Game {
     private static final ClassField field_drawWorld = new ClassField(IsoWorld.class, "drawWorld");
     // Removed in 42.23 along with the legacy renderer.
     private static final ClassField field_fboRenderChunk = new ClassField(PerformanceSettings.class, "fboRenderChunk");
+    private static final ClassField field_objectX = new ClassField(IsoMovingObject.class, "x");
+    private static final ClassField field_objectY = new ClassField(IsoMovingObject.class, "y");
+    private static final ClassField field_objectZ = new ClassField(IsoMovingObject.class, "z");
 
     public static IsoGameCharacter getCamChar(IsoCamera.FrameState fs) {
         return fs.camCharacter;
@@ -90,6 +93,12 @@ public final class Game {
 
     public static void assignRoomId(IsoGridSquare square, long roomId) {
         square.roomId = roomId;
+    }
+
+    public static void setPos(IsoMovingObject o, float x, float y, float z) {
+        if (!field_objectX.setFloat(o, x)) o.setX(x);
+        if (!field_objectY.setFloat(o, y)) o.setY(y);
+        if (!field_objectZ.setFloat(o, z)) o.setZ(z);
     }
 
     public static void setLastPos(IsoMovingObject o, float x, float y, float z) {

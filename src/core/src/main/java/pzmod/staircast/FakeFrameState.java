@@ -33,9 +33,7 @@ public class FakeFrameState {
     }
 
     public static void apply(IsoGameCharacter c, Vector3 pos) {
-        c.setX(pos.x);
-        c.setY(pos.y);
-        c.setZ(pos.z);
+        Game.setPos(c, pos.x, pos.y, pos.z);
     }
 
     public static void apply(IsoGameCharacter c, IsoGridSquare square) {

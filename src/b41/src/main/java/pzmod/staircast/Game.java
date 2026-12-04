@@ -93,6 +93,12 @@ public final class Game {
         square.roomID = (int) roomId;
     }
 
+    public static void setPos(IsoMovingObject o, float x, float y, float z) {
+        o.x = x;
+        o.y = y;
+        o.z = z;
+    }
+
     public static void setLastPos(IsoMovingObject o, float x, float y, float z) {
         o.setLx(x);
         o.setLy(y);

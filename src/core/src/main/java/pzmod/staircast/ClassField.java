@@ -38,6 +38,17 @@ public final class ClassField {
         return getBoolean(null, defaultValue);
     }
 
+    public boolean setFloat(Object instance, float value) {
+        try {
+            if (field != null) {
+                field.setFloat(instance, value);
+                return true;
+            }
+        } catch (Exception ignore) {
+        }
+        return false;
+    }
+
     private static Field resolve(Class<?> clazz, String name) {
         for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {
             try {
