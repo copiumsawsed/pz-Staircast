@@ -39,7 +39,7 @@ public class Patch_LightingJNI {
             }
         }
 
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) IsoPlayer player) {
             if (Mod.instance.disabled) {
                 return;
@@ -77,7 +77,7 @@ public class Patch_LightingJNI {
             }
         }
 
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) int playerIndex) {
             if (Mod.instance.disabled) {
                 return;

@@ -25,7 +25,7 @@ public class Patch_IsoCell {
         }
 
         // In case renderTilesInternal hasn't been called.
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit() {
             if (Mod.instance.disabled) {
                 return;
@@ -43,7 +43,7 @@ public class Patch_IsoCell {
 
     @Patch(className = "zombie.iso.IsoCell", methodName = "renderTilesInternal")
     public static class Patch_renderTilesInternal {
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit() {
             if (Mod.instance.disabled) {
                 return;

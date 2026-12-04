@@ -33,7 +33,7 @@ public class Patch_FBORenderTrees {
             }
         }
 
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
             if (Mod.instance.disabled) {
                 return;

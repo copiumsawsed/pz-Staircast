@@ -29,7 +29,7 @@ public class Patch_FBORenderCell {
         }
 
         // In case renderTilesInternal hasn't been called.
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit() {
             if (Mod.instance.disabled) {
                 return;
@@ -47,7 +47,7 @@ public class Patch_FBORenderCell {
 
     @Patch(className = "zombie.iso.fboRenderChunk.FBORenderCell", methodName = "renderTilesInternal")
     public static class Patch_renderTilesInternal {
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit() {
             if (Mod.instance.disabled) {
                 return;
@@ -95,7 +95,7 @@ public class Patch_FBORenderCell {
             }
         }
 
-        @Patch.OnExit
+        @Patch.OnExit(onThrowable = Throwable.class)
         public static void exit(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Local("backupSquare") IsoGridSquare backupSquare) {
             if (Mod.instance.disabled) {
                 return;
