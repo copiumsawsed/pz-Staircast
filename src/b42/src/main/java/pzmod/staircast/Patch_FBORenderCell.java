@@ -14,7 +14,7 @@ public class Patch_FBORenderCell {
         @Patch.OnEnter
         public static void enter(@Patch.This FBORenderCell self) {
             try {
-                Mod.instance.trace("FBORenderCell::renderInternal");
+                if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderInternal");
 
                 var fs = IsoCamera.frameState;
                 int playerIndex = fs.playerIndex;
@@ -35,7 +35,7 @@ public class Patch_FBORenderCell {
         @Patch.OnExit
         public static void exit() {
             try {
-                Mod.instance.trace("FBORenderCell::renderTilesInternal exit");
+                if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderTilesInternal exit");
 
                 int playerIndex = IsoCamera.frameState.playerIndex;
                 var fs = IsoCamera.frameState;
@@ -63,7 +63,7 @@ public class Patch_FBORenderCell {
                 @Patch.Argument(0) int playerIndex)
         {
             try {
-                Mod.instance.trace("FBORenderCell::renderPlayers");
+                if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::renderPlayers");
 
                 if (!Mod.instance.debugOptions.renderPlayer.getValue()) {
                     return;
@@ -100,7 +100,7 @@ public class Patch_FBORenderCell {
         @Patch.OnEnter(skipOn = true)
         public static boolean enter(@Patch.Argument(0) IsoObject object) {
             try {
-                Mod.instance.trace("FBORenderCell::isPotentiallyObscuringObject");
+                if (Mod.DEBUG) Mod.instance.trace("FBORenderCell::isPotentiallyObscuringObject");
 
                 var playerIndex = IsoCamera.frameState.playerIndex;
                 return object != null

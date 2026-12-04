@@ -16,7 +16,7 @@ public class Patch_FBORenderTrees {
                 @Patch.Local("backupSquare") IsoGridSquare backupSquare)
         {
             try {
-                Mod.instance.trace("FBORenderTrees::init");
+                if (Mod.DEBUG) Mod.instance.trace("FBORenderTrees::init");
 
                 var fs = IsoCamera.frameState;
                 if (FakeFrameState.isRendering(fs.playerIndex)) {

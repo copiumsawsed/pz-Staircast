@@ -14,7 +14,7 @@ public class Patch_LightingJNI {
                 @Patch.Argument(1) int playerIndex)
         {
             try {
-                Mod.instance.trace("LightingJNI::checkPlayerTorches");
+                if (Mod.DEBUG) Mod.instance.trace("LightingJNI::checkPlayerTorches");
 
                 int playerIdx = playerIndex;
                 if (Game.isClient()) {
@@ -53,7 +53,7 @@ public class Patch_LightingJNI {
         @Patch.OnEnter
         public static void enter(@Patch.Local("backupPos") Vector3 backupPos, @Patch.Argument(0) int playerIndex) {
             try {
-                Mod.instance.trace("LightingJNI::updatePlayer");
+                if (Mod.DEBUG) Mod.instance.trace("LightingJNI::updatePlayer");
 
                 var player = IsoPlayer.players[playerIndex];
                 if (player != null && FakeFrameState.isRendering(playerIndex)) {

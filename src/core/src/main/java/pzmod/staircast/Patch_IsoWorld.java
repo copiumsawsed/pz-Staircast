@@ -42,7 +42,7 @@ public class Patch_IsoWorld {
         }
 
         public static void render(IsoWorld self) {
-            Mod.instance.trace("IsoWorld::renderInternal");
+            if (Mod.DEBUG) Mod.instance.trace("IsoWorld::renderInternal");
 
             if (!Mod.instance.debugOptions.enable.getValue()) {
                 return;

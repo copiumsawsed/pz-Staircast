@@ -1,7 +1,9 @@
 package pzmod.staircast;
 
 import zombie.characters.IsoGameCharacter;
-import zombie.debug.DebugLog;import zombie.debug.DebugType;import zombie.iso.IsoCamera;
+import zombie.debug.DebugLog;
+import zombie.debug.DebugType;
+import zombie.iso.IsoCamera;
 import zombie.iso.IsoGridSquare;
 import zombie.iso.SpriteDetails.IsoFlagType;
 import zombie.iso.Vector3;
@@ -94,12 +96,11 @@ public class FakeFrameState {
                     ffs.isFakeSquareExterior = null;
                 }
             }
-        }
-        catch (Throwable tt) {
-            System.err.println("Staircast: failed to recover from error");
+        } catch (Throwable tt) {
+            System.err.println("[Staircast] Failed to recover from error");
             tt.printStackTrace();
         }
         Mod.instance.debugOptions.enable.setValue(false);
-        DebugLog.log(DebugType.Mod, "Staircast: mod disabled due to an error");
+        DebugLog.log(DebugType.Mod, "[Staircast] Mod disabled due to an error");
     }
 }

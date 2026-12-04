@@ -16,7 +16,7 @@ public class Patch_WeatherFxMask {
                 @Patch.Local("fakeSquareExterior") Boolean fakeSquareExterior)
         {
             try {
-                Mod.instance.trace("WeatherFxMask::initMask");
+                if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::initMask");
 
                 var fs = IsoCamera.frameState;
                 int playerIndex = fs.playerIndex;
@@ -63,7 +63,7 @@ public class Patch_WeatherFxMask {
                 @Patch.Argument(0) int playerIndex)
         {
             try {
-                Mod.instance.trace("WeatherFxMask::renderFxMask");
+                if (Mod.DEBUG) Mod.instance.trace("WeatherFxMask::renderFxMask");
 
                 var ffs = FakeFrameState.get(playerIndex);
                 if (FakeFrameState.isRendering(playerIndex)) {

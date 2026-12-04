@@ -4,6 +4,7 @@ import zombie.debug.DebugLog;
 import zombie.debug.DebugType;
 
 public class Mod {
+    public static final boolean DEBUG = false;
     public static Mod instance = new Mod();
 
     public DebugOptions debugOptions = new DebugOptions();
@@ -14,7 +15,7 @@ public class Mod {
 
     public void trace(String str) {
         if (debugOptions.logCalls.getValue()) {
-            DebugLog.log(DebugType.Mod, "@ " + str);
+            DebugLog.log(DebugType.Mod, "[Staircast] @ " + str);
         }
     }
 }

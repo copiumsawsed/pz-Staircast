@@ -19,7 +19,7 @@ public class Patch_IsoPlayer {
                 @Patch.Argument(value = 2, readOnly = false) float z)
         {
             try {
-                Mod.instance.trace("IsoPlayer::render");
+                if (Mod.DEBUG) Mod.instance.trace("IsoPlayer::render");
 
                 if (Game.isFboChunkRenderEnabled() || !Mod.instance.debugOptions.renderPlayer.getValue()) {
                     return;

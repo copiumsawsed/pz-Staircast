@@ -10,7 +10,7 @@ public class Patch_IsoCell {
         @Patch.OnEnter
         public static void enter(@Patch.This IsoCell self) {
             try {
-                Mod.instance.trace("IsoCell::renderInternal");
+                if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderInternal");
 
                 var fs = IsoCamera.frameState;
                 int playerIndex = fs.playerIndex;
@@ -31,7 +31,7 @@ public class Patch_IsoCell {
         @Patch.OnExit
         public static void exit() {
             try {
-                Mod.instance.trace("IsoCell::renderTilesInternal exit");
+                if (Mod.DEBUG) Mod.instance.trace("IsoCell::renderTilesInternal exit");
 
                 int playerIndex = IsoCamera.frameState.playerIndex;
                 var fs = IsoCamera.frameState;
